@@ -99,7 +99,55 @@
             font-weight: bold;
         }
 
-        /* ALERTA BONITA */
+        /* NOTIFICACIÓN BONITA DE ÉXITO */
+        .success-notification {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            padding: 60px;
+            border-radius: 50px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 30px 80px rgba(0,255,136,0.6);
+            border: 3px solid #00ff88;
+        }
+
+        .success-box h2 {
+            font-size: 3em;
+            color: #00ff88;
+            margin-bottom: 30px;
+        }
+
+        .success-box p {
+            font-size: 1.8em;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        .success-btn {
+            padding: 25px 60px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border: none;
+            border-radius: 70px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ALERTA BONITA PARA ERRORES (la que ya tenías) */
         .custom-alert {
             position: fixed;
             top: 0;
@@ -160,82 +208,4 @@
                 </svg>
                 <svg class="eye-icon closed" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
-            </div>
-        </div>
-
-        <button class="btn-login" onclick="login()">Iniciar Sesión</button>
-
-        <p class="register-link">¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
-    </div>
-
-    <!-- ALERTA BONITA -->
-    <div class="custom-alert" id="customAlert">
-        <div class="alert-box">
-            <p id="alertMessage">Completa todos los campos</p>
-            <button class="alert-btn" onclick="closeAlert()">Aceptar</button>
-        </div>
-    </div>
-
-    <script>
-        function togglePassword(id) {
-            const input = document.getElementById(id);
-            const container = input.parentElement.querySelector('.toggle-password');
-            const openEye = container.querySelector('.open');
-            const closedEye = container.querySelector('.closed');
-
-            if (input.type === "password") {
-                input.type = "text";
-                openEye.style.opacity = "0";
-                closedEye.style.opacity = "1";
-            } else {
-                input.type = "password";
-                openEye.style.opacity = "1";
-                closedEye.style.opacity = "0";
-            }
-        }
-
-        function showAlert(message) {
-            document.getElementById('alertMessage').textContent = message;
-            document.getElementById('customAlert').style.display = 'flex';
-        }
-
-        function closeAlert() {
-            document.getElementById('customAlert').style.display = 'none';
-        }
-
-        function login() {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-
-            if (!email && !password) {
-                showAlert('Por favor, completa el correo electrónico y la contraseña');
-                return;
-            }
-
-            if (!email) {
-                showAlert('Por favor, ingresa tu correo electrónico');
-                return;
-            }
-
-            if (!password) {
-                showAlert('Por favor, ingresa tu contraseña');
-                return;
-            }
-
-            // Tu código de login con localStorage o backend aquí
-            const users = JSON.parse(localStorage.getItem('gymsl_users') || '[]');
-            const user = users.find(u => u.email === email && u.password === password);
-
-            if (user) {
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                alert('¡Bienvenido de vuelta!');
-                location.href = 'index.html';
-            } else {
-                showAlert('Correo o contraseña incorrectos');
-            }
-        }
-    </script>
-</body>
-</html>
+                    <line 
