@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYMSL - Tu Gimnasio Digital</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="hero">
+        <div class="logo">
+            <h1>GYMSL</h1>
+            <p>Tu Gimnasio Digital</p>
+        </div>
+
+        <div class="auth-buttons" id="auth-buttons">
+            <button class="btn-big btn-login" onclick="location.href='login.html'">Iniciar Sesión</button>
+            <button class="btn-big btn-register" onclick="location.href='register.html'">Registrarse</button>
+        </div>
+
+        <button class="btn-logout" id="logout-button" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <nav id="main-nav">
+        <a href="trainers.html">Entrenadores</a>
+        <a href="nutrition.html">Nutrición</a>
+        <a href="progress.html">Progreso</a>
+        <a href="appointments.html">Mis Citas</a>
+        <a href="routines.html">Rutinas</a>
+        <a href="admin.html" id="admin-link" style="display:none;">Panel Admin</a>
+    </nav>
+
+    <footer>
+        <p>© 2025 GYMSL - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        function logout() {
+            localStorage.removeItem('currentUser');
+            location.reload();
+        }
+
+        window.onload = () => {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) {
+                document.getElementById('auth-buttons').style.display = 'none';
+                document.getElementById('logout-button').style.display = 'block';
+                document.getElementById('main-nav').style.display = 'block';
+                document.querySelector('.logo p').textContent = `¡Hola, ${user.email}!`;
+                if (user.role === 'admin') {
+                    document.getElementById('admin-link').style.display = 'inline-block';
+                }
+            }
+        };
+    </script>
+</body>
+</html>

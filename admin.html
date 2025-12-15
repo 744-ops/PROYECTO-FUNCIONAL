@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background: #0f1620;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .btn-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 20px;
+            z-index: 100;
+        }
+
+        .admin-container {
+            max-width: 1300px;
+            margin: 100px auto 40px;
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 120px;
+        }
+
+        .section-title {
+            font-size: 3.5em;
+            color: #00ff88;
+            text-align: center;
+            margin-bottom: 80px;
+            text-shadow: 0 0 20px rgba(0,255,136,0.6);
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 50px;
+            margin-bottom: 80px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        }
+
+        .card h2 {
+            font-size: 3em;
+            color: #00ff88;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin: 40px 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.8em;
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 25px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 20px;
+        }
+
+        textarea {
+            height: 180px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            margin: 50px 0;
+            text-align: center;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 30px;
+            margin: 30px 0;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        input[type="file"] {
+            padding: 20px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .meals-section {
+            margin: 60px 0;
+        }
+
+        .meal-group {
+            margin-bottom: 40px;
+        }
+
+        .meal-title {
+            font-size: 1.8em;
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+
+        .save-btn {
+            display: block;
+            width: 100%;
+            max-width: 700px;
+            margin: 80px auto 30px;
+            padding: 30px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border: none;
+            border-radius: 70px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0,255,136,0.6);
+        }
+
+        .delete-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3838);
+            margin-top: 30px;
+        }
+
+        .main-add-btn {
+            display: block;
+            width: 100%;
+            max-width: 700px;
+            margin: 100px auto;
+            padding: 35px;
+            background: linear-gradient(45deg, #ff00aa, #ff6b6b);
+            color: white;
+            border: none;
+            border-radius: 80px;
+            font-size: 36px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 25px 60px rgba(255,0,170,0.5);
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="btn-home">← Inicio</a>
+
+    <div class="container admin-container">
+        <!-- ENTRENADORES -->
+        <div class="section">
+            <h1 class="section-title">Entrenadores</h1>
+            <div id="trainers-list"></div>
+            <button class="main-add-btn" onclick="addNewTrainer()">+ AGREGAR ENTRENADOR</button>
+        </div>
+
+        <!-- PLANES DE NUTRICIÓN -->
+        <div class="section">
+            <h1 class="section-title">Planes de Nutrición</h1>
+            <div id="nutrition-plans"></div>
+            <button class="main-add-btn" onclick="addNewNutritionPlan()">+ AGREGAR PLAN</button>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') {
+            alert('Acceso denegado');
+            location.href = 'index.html';
+        }
+
+        // === ENTRENADORES ===
+        const trainerKey = 'gymsl_trainers';
+        let trainers = JSON.parse(localStorage.getItem(trainerKey) || '[]');
+
+        if (trainers.length === 0) {
+            trainers = [
+                {name:"Ana López",desc:"Fuerza y acondicionamiento",img:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600"},
+                {name:"Carlos Gómez",desc:"Yoga y movilidad",img:"https://images.unsplash.com/photo-1544367567-0f2fc6f454be?w=600"},
+                {name:"María Ruiz",desc:"Entrenadora funcional y HIIT",img:"https://images.unsplash.com/photo-1594381898411-846e7d89d45d?w=600"}
+            ];
+            localStorage.setItem(trainerKey, JSON.stringify(trainers));
+        }
+
+        const trainerContainer = document.getElementById('trainers-list');
+
+        trainers.forEach((trainer, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            card.innerHTML = `
+                <h2>${trainer.name}</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" class="trainer-name" value="${trainer.name}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="trainer-desc">${trainer.desc}</textarea>
+                </div>
+
+                <div class="image-upload">
+                    <label class="form-label">Subir Imagen (PNG o JPEG)</label>
+                    <input type="file" accept="image/png, image/jpeg" class="trainer-file" onchange="previewImage(this, 'trainer-preview-${index}')">
+                    <img id="trainer-preview-${index}" class="image-preview" src="${trainer.img}" alt="Vista previa">
+                </div>
+
+                <button class="save-btn" onclick="saveTrainer(${index})">Guardar Entrenador</button>
+                <button class="save-btn delete-btn" onclick="deleteTrainer(${index})">Eliminar Entrenador</button>
+            `;
+
+            trainerContainer.appendChild(card);
+        });
+
+        window.previewImage = function(input, previewId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(previewId).src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.saveTrainer = function(index) {
+            const card = document.querySelectorAll('#trainers-list .card')[index];
+            const fileInput = card.querySelector('.trainer-file');
+            const name = card.querySelector('.trainer-name').value.trim();
+            const desc = card.querySelector('.trainer-desc').value.trim();
+            let img = trainers[index].img;
+
+            const save = () => {
+                trainers[index] = {name, desc, img};
+                localStorage.setItem(trainerKey, JSON.stringify(trainers));
+                alert('Entrenador guardado correctamente');
+                location.reload();
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img = e.target.result;
+                    save();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                save();
+            }
+        };
+
+        window.deleteTrainer = function(index) {
+            if (confirm('¿Eliminar este entrenador permanentemente?')) {
+                trainers.splice(index, 1);
+                localStorage.setItem(trainerKey, JSON.stringify(trainers));
+                location.reload();
+            }
+        };
+
+        window.addNewTrainer = function() {
+            const name = prompt('Nombre del nuevo entrenador:');
+            if (!name) return;
+
+            trainers.push({name, desc: "Nueva descripción", img: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600"});
+            localStorage.setItem(trainerKey, JSON.stringify(trainers));
+            location.reload();
+        };
+
+        // === PLANES DE NUTRICIÓN ===
+        const nutritionKey = 'gymsl_nutrition';
+        let nutritionPlans = JSON.parse(localStorage.getItem(nutritionKey) || '[]');
+
+        if (nutritionPlans.length === 0) {
+            nutritionPlans = [
+                {name:"Déficit Calórico",desc:"Plan para perder grasa",img:"https://images.unsplash.com/photo-1490645931192-6fb57d8c1b99?w=600",calories:1800,proteins:140,carbs:150,fats:60,breakfast:"Avena con proteína\nHuevos",lunch:"Pollo\nArroz",dinner:"Salmón\nBatata",snacks:"Yogur\nAlmendras"},
+                {name:"Superávit Limpio",desc:"Plan para ganar músculo",img:"https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600",calories:3200,proteins:220,carbs:350,fats:100,breakfast:"Huevos\nAvena",lunch:"Carne\nArroz",dinner:"Pollo\nPasta",snacks:"Batido\nFrutos secos"}
+            ];
+            localStorage.setItem(nutritionKey, JSON.stringify(nutritionPlans));
+        }
+
+        const nutritionContainer = document.getElementById('nutrition-plans');
+
+        nutritionPlans.forEach((plan, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            card.innerHTML = `
+                <h2>${plan.name}</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" class="plan-name" value="${plan.name}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="plan-desc">${plan.desc}</textarea>
+                </div>
+
+                <div class="image-upload">
+                    <label class="form-label">Subir Imagen (PNG o JPEG)</label>
+                    <input type="file" accept="image/png, image/jpeg" class="plan-file" onchange="previewImage(this, 'plan-preview-${index}')">
+                    <img id="plan-preview-${index}" class="image-preview" src="${plan.img}" alt="Vista previa">
+                </div>
+
+                <div class="macros-grid">
+                    <div class="form-group">
+                        <label class="form-label">Calorías</label>
+                        <input type="number" class="macro-calories" value="${plan.calories || 0}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Proteínas (g)</label>
+                        <input type="number" class="macro-proteins" value="${plan.proteins || 0}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Carbohidratos (g)</label>
+                        <input type="number" class="macro-carbs" value="${plan.carbs || 0}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Grasas (g)</label>
+                        <input type="number" class="macro-fats" value="${plan.fats || 0}">
+                    </div>
+                </div>
+
+                <div class="meals-section">
+                    <div class="meal-group">
+                        <label class="meal-title">Desayuno</label>
+                        <textarea class="meal-breakfast">${plan.breakfast || ''}</textarea>
+                    </div>
+                    <div class="meal-group">
+                        <label class="meal-title">Almuerzo</label>
+                        <textarea class="meal-lunch">${plan.lunch || ''}</textarea>
+                    </div>
+                    <div class="meal-group">
+                        <label class="meal-title">Cena</label>
+                        <textarea class="meal-dinner">${plan.dinner || ''}</textarea>
+                    </div>
+                    <div class="meal-group">
+                        <label class="meal-title">Snacks</label>
+                        <textarea class="meal-snacks">${plan.snacks || ''}</textarea>
+                    </div>
+                </div>
+
+                <button class="save-btn" onclick="saveNutritionPlan(${index})">Guardar Plan</button>
+                <button class="save-btn delete-btn" onclick="deleteNutritionPlan(${index})">Eliminar Plan</button>
+            `;
+
+            nutritionContainer.appendChild(card);
+        });
+
+        window.saveNutritionPlan = function(index) {
+            const card = document.querySelectorAll('#nutrition-plans .card')[index];
+            const fileInput = card.querySelector('.plan-file');
+            const name = card.querySelector('.plan-name').value.trim();
+            const desc = card.querySelector('.plan-desc').value.trim();
+            let img = nutritionPlans[index].img;
+
+            const save = () => {
+                const updated = {
+                    name,
+                    desc,
+                    img,
+                    calories: parseInt(card.querySelector('.macro-calories').value) || 0,
+                    proteins: parseInt(card.querySelector('.macro-proteins').value) || 0,
+                    carbs: parseInt(card.querySelector('.macro-carbs').value) || 0,
+                    fats: parseInt(card.querySelector('.macro-fats').value) || 0,
+                    breakfast: card.querySelector('.meal-breakfast').value.trim(),
+                    lunch: card.querySelector('.meal-lunch').value.trim(),
+                    dinner: card.querySelector('.meal-dinner').value.trim(),
+                    snacks: card.querySelector('.meal-snacks').value.trim()
+                };
+
+                nutritionPlans[index] = updated;
+                localStorage.setItem(nutritionKey, JSON.stringify(nutritionPlans));
+                alert('Plan guardado correctamente');
+                location.reload();
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img = e.target.result;
+                    save();
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                save();
+            }
+        };
+
+        window.deleteNutritionPlan = function(index) {
+            if (confirm('¿Eliminar este plan permanentemente?')) {
+                nutritionPlans.splice(index, 1);
+                localStorage.setItem(nutritionKey, JSON.stringify(nutritionPlans));
+                location.reload();
+            }
+        };
+
+        window.addNewNutritionPlan = function() {
+            const name = prompt('Nombre del nuevo plan:');
+            if (!name) return;
+
+            nutritionPlans.push({
+                name,
+                desc: "Nueva descripción",
+                img: "https://images.unsplash.com/photo-1490645931192-6fb57d8c1b99?w=600",
+                calories: 0,
+                proteins: 0,
+                carbs: 0,
+                fats: 0,
+                breakfast: "",
+                lunch: "",
+                dinner: "",
+                snacks: ""
+            });
+
+            localStorage.setItem(nutritionKey, JSON.stringify(nutritionPlans));
+            location.reload();
+        };
+    </script>
+</body>
+</html>

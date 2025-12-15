@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Nutricional - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .plan-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .plan-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .plan-title {
+            font-size: 3.5em;
+            color: #00ff88;
+            margin-bottom: 20px;
+        }
+
+        .plan-desc {
+            font-size: 1.6em;
+            color: #ddd;
+            margin-bottom: 50px;
+            line-height: 1.8;
+        }
+
+        .macros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .macro-card {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .macro-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .macro-label {
+            font-size: 1.4em;
+            color: #00ff88;
+            margin-top: 10px;
+        }
+
+        .meals {
+            margin: 60px 0;
+            text-align: left;
+        }
+
+        .meal {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .meal h3 {
+            font-size: 2.2em;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .meal ul {
+            list-style: none;
+            font-size: 1.4em;
+            color: #ddd;
+            line-height: 2;
+        }
+
+        .meal li:before {
+            content: "🥗 ";
+            font-size: 1.2em;
+        }
+
+        .select-plan-btn {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            margin: 60px auto;
+            padding: 30px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border: none;
+            border-radius: 60px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0,255,136,0.6);
+            transition: 0.4s;
+        }
+
+        .select-plan-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 30px 70px rgba(0,255,136,0.8);
+        }
+    </style>
+</head>
+<body>
+    <a href="nutrition.html" class="btn-home">Volver a Planes</a>
+
+    <div class="container plan-container">
+        <img id="plan-image" class="plan-image" src="" alt="Plan nutricional">
+
+        <h1 class="plan-title" id="plan-title">Cargando...</h1>
+        <p class="plan-desc" id="plan-desc">Cargando descripción...</p>
+
+        <div class="macros">
+            <div class="macro-card">
+                <div class="macro-value" id="calories">2000</div>
+                <div class="macro-label">Calorías</div>
+            </div>
+            <div class="macro-card">
+                <div class="macro-value" id="proteins">150g</div>
+                <div class="macro-label">Proteínas</div>
+            </div>
+            <div class="macro-card">
+                <div class="macro-value" id="carbs">200g</div>
+                <div class="macro-label">Carbohidratos</div>
+            </div>
+            <div class="macro-card">
+                <div class="macro-value" id="fats">70g</div>
+                <div class="macro-label">Grasas</div>
+            </div>
+        </div>
+
+        <div class="meals">
+            <div class="meal">
+                <h3>Desayuno</h3>
+                <ul id="breakfast"></ul>
+            </div>
+            <div class="meal">
+                <h3>Almuerzo</h3>
+                <ul id="lunch"></ul>
+            </div>
+            <div class="meal">
+                <h3>Cena</h3>
+                <ul id="dinner"></ul>
+            </div>
+            <div class="meal">
+                <h3>Snacks</h3>
+                <ul id="snacks"></ul>
+            </div>
+        </div>
+
+        <button class="select-plan-btn" onclick="selectThisPlan()">Seleccionar este Plan</button>
+    </div>
+
+    <script>
+        // Planes de nutrición con detalles
+        const nutritionPlans = {
+            "Déficit Calórico": {
+                desc: "Plan diseñado para perder grasa de forma saludable manteniendo músculo. Ideal para definición.",
+                calories: 1800,
+                proteins: 140,
+                carbs: 150,
+                fats: 60,
+                meals: {
+                    breakfast: ["Avena con proteína en polvo y frutas", "2 huevos cocidos", "Café negro"],
+                    lunch: ["Pechuga de pollo a la plancha", "Arroz integral", "Ensalada de verduras"],
+                    dinner: ["Salmón al horno", "Batata asada", "Brócoli al vapor"],
+                    snacks: ["Yogur griego natural", "Puñado de almendras", "Manzana"]
+                },
+                img: "https://images.unsplash.com/photo-1490645931192-6fb57d8c1b99?w=800"
+            },
+            "Superávit Limpio": {
+                desc: "Plan para ganar músculo sin acumular grasa excesiva. Alto en proteínas y calorías controladas.",
+                calories: 3200,
+                proteins: 220,
+                carbs: 350,
+                fats: 100,
+                meals: {
+                    breakfast: ["6 claras + 2 huevos enteros", "Avena con mantequilla de maní", "Plátano"],
+                    lunch: ["Bistec de res", "Arroz blanco", "Verduras mixtas"],
+                    dinner: ["Pechuga de pollo", "Pasta integral", "Aceite de oliva"],
+                    snacks: ["Batido de proteína con avena", "Queso cottage", "Frutos secos"]
+                },
+                img: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800"
+            },
+            "Mantenimiento Equilibrado": {
+                desc: "Plan para mantener tu peso actual con alimentación saludable y balanceada.",
+                calories: 2500,
+                proteins: 180,
+                carbs: 280,
+                fats: 80,
+                meals: {
+                    breakfast: ["Tostadas integrales con aguacate", "Huevos revueltos", "Zumo natural"],
+                    lunch: ["Pescado azul", "Quinoa", "Ensalada completa"],
+                    dinner: ["Tofu o tempeh", "Patata dulce", "Espárragos"],
+                    snacks: ["Fruta fresca", "Yogur con granola", "Hummus con zanahoria"]
+                },
+                img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800"
+            }
+            // Puedes agregar más planes aquí
+        };
+
+        // Obtener nombre del plan desde la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const planName = urlParams.get('plan') || "Déficit Calórico";
+
+        const plan = nutritionPlans[planName] || nutritionPlans["Déficit Calórico"];
+
+        // Llenar datos
+        document.getElementById('plan-title').textContent = planName;
+        document.getElementById('plan-desc').textContent = plan.desc;
+        document.getElementById('plan-image').src = plan.img;
+
+        document.getElementById('calories').textContent = plan.calories;
+        document.getElementById('proteins').textContent = plan.proteins + 'g';
+        document.getElementById('carbs').textContent = plan.carbs + 'g';
+        document.getElementById('fats').textContent = plan.fats + 'g';
+
+        // Llenar comidas
+        Object.keys(plan.meals).forEach(meal => {
+            const list = document.getElementById(meal);
+            plan.meals[meal].forEach(food => {
+                const li = document.createElement('li');
+                li.textContent = food;
+                list.appendChild(li);
+            });
+        });
+
+        // Seleccionar plan
+        function selectThisPlan() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                alert('Debes iniciar sesión');
+                location.href = 'login.html';
+                return;
+            }
+
+            localStorage.setItem('active_nutrition_plan_' + user.email, planName);
+            alert(`¡Plan "${planName}" seleccionado como tu plan activo!\n\nPuedes verlo en tu perfil.`);
+        }
+    </script>
+</body>
+</html>

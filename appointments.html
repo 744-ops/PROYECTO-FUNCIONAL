@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .appointments-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .appointment-card {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .appointment-info h3 {
+            color: #00ff88;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .appointment-info p {
+            font-size: 1.3em;
+            color: #ddd;
+        }
+
+        .cancel-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3838);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+
+        .cancel-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(255,71,87,0.6);
+        }
+
+        .no-appointments {
+            text-align: center;
+            font-size: 2em;
+            color: #aaa;
+            margin: 100px 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="btn-home">Inicio</a>
+
+    <div class="container appointments-container">
+        <h1>Mis Citas Agendadas</h1>
+
+        <div id="appointments-list"></div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            alert('Debes iniciar sesión');
+            location.href = 'login.html';
+        }
+
+        const appointmentsKey = 'gymsl_appointments_' + currentUser.email;
+        let appointments = JSON.parse(localStorage.getItem(appointmentsKey) || '[]');
+
+        function loadAppointments() {
+            const list = document.getElementById('appointments-list');
+            list.innerHTML = '';
+
+            if (appointments.length === 0) {
+                list.innerHTML = '<p class="no-appointments">No tienes citas agendadas aún.<br>¡Agenda tu primera sesión!</p>';
+                return;
+            }
+
+            appointments.forEach((apt, i) => {
+                const card = document.createElement('div');
+                card.className = 'appointment-card';
+
+                card.innerHTML = `
+                    <div class="appointment-info">
+                        <h3>${apt.trainer}</h3>
+                        <p>Fecha: ${apt.date}</p>
+                        <p>Hora: ${apt.time}</p>
+                    </div>
+                    <button class="cancel-btn" onclick="cancelAppointment(${i})">Cancelar Cita</button>
+                `;
+
+                list.appendChild(card);
+            });
+        }
+
+        window.cancelAppointment = function(index) {
+            if (confirm('¿Cancelar esta cita?')) {
+                appointments.splice(index, 1);
+                localStorage.setItem(appointmentsKey, JSON.stringify(appointments));
+                loadAppointments();
+                alert('Cita cancelada');
+            }
+        };
+
+        loadAppointments();
+    </script>
+</body>
+</html>

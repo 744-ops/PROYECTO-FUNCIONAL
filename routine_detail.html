@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutina - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .routine-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 40px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .routine-image {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .routine-title {
+            font-size: 3.5em;
+            color: #00ff88;
+            margin-bottom: 20px;
+        }
+
+        .routine-desc {
+            font-size: 1.6em;
+            color: #ddd;
+            margin-bottom: 50px;
+            line-height: 1.8;
+        }
+
+        .days-section {
+            margin: 60px 0;
+        }
+
+        .day-card {
+            background: rgba(255,255,255,0.1);
+            padding: 35px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .day-title {
+            font-size: 2.5em;
+            color: #00ff88;
+            margin-bottom: 30px;
+        }
+
+        .exercise-list {
+            list-style: none;
+            text-align: left;
+        }
+
+        .exercise-item {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            color: #ddd;
+        }
+
+        .select-routine-btn {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            margin: 60px auto;
+            padding: 30px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border: none;
+            border-radius: 60px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0,255,136,0.6);
+        }
+    </style>
+</head>
+<body>
+    <a href="routines.html" class="btn-home">Volver a Rutinas</a>
+
+    <div class="container routine-container">
+        <img id="routine-image" class="routine-image" src="" alt="Rutina">
+
+        <h1 class="routine-title" id="routine-title">Cargando...</h1>
+        <p class="routine-desc" id="routine-desc">Cargando...</p>
+
+        <div class="days-section" id="days-section"></div>
+
+        <button class="select-routine-btn" onclick="selectThisRoutine()">Seleccionar esta Rutina</button>
+    </div>
+
+    <script>
+        // Datos de rutinas (mismo localStorage)
+        const key = 'gymsl_routines';
+        const routines = JSON.parse(localStorage.getItem(key) || '[]');
+
+        // Obtener nombre de la rutina desde la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        let routineName = urlParams.get('routine');
+        if (routineName) routineName = decodeURIComponent(routineName);
+
+        // Buscar la rutina
+        const routine = routines.find(r => r.name === routineName);
+
+        if (!routine) {
+            document.getElementById('routine-title').textContent = "Rutina no encontrada";
+            document.getElementById('routine-desc').textContent = "Vuelve a la lista de rutinas.";
+            document.getElementById('routine-image').src = "https://via.placeholder.com/800x450?text=No+Encontrada";
+        } else {
+            document.getElementById('routine-title').textContent = routine.name;
+            document.getElementById('routine-desc').textContent = routine.desc || "Sin descripción";
+            document.getElementById('routine-image').src = routine.img;
+
+            const daysSection = document.getElementById('days-section');
+
+            // Añadir contenido detallado (días y ejercicios)
+            const content = {
+                "Full Body": {
+                    desc: "Rutina de cuerpo completo 3 días por semana.",
+                    days: {
+                        "Día 1": ["Sentadillas 4x10", "Press banca 4x10", "Remo barra 4x10", "Press militar 3x12"],
+                        "Día 2": ["Descanso o cardio ligero"],
+                        "Día 3": ["Peso muerto 4x8", "Dominadas 4x8", "Fondos 3x12", "Curl bíceps 3x12"]
+                    }
+                },
+                "Push Pull Legs": {
+                    desc: "Rutina dividida para hipertrofia, 6 días por semana.",
+                    days: {
+                        "Día 1 - Push": ["Press banca 4x8", "Press inclinado 3x10", "Aperturas 3x12", "Tríceps polea 3x15"],
+                        "Día 2 - Pull": ["Dominadas 4x8", "Remo barra 4x8", "Face pull 3x15", "Curl barra 3x12"],
+                        "Día 3 - Legs": ["Sentadillas 4x8", "Prensa 4x10", "Curl femoral 3x12", "Gemelos 4x15"],
+                        "Día 4 - Descanso": ["Descanso"],
+                        "Día 5 - Push": ["Repetir Día 1"],
+                        "Día 6 - Pull": ["Repetir Día 2"],
+                        "Día 7 - Legs": ["Repetir Día 3"]
+                    }
+                },
+                "HIIT": {
+                    desc: "Entrenamiento de alta intensidad para quemar grasa.",
+                    days: {
+                        "Día 1": ["Burpees 4x20s", "Mountain climbers 4x30s", "Saltos estrella 4x20"],
+                        "Día 2": ["Descanso"],
+                        "Día 3": ["Sprints 8x20s", "Plancha 4x45s", "Russian twists 3x20"],
+                        "Día 4": ["Descanso"],
+                        "Día 5": ["Circuito full body 5 rondas"],
+                        "Día 6": ["Descanso activo"],
+                        "Día 7": ["Descanso"]
+                    }
+                }
+            };
+
+            const detail = content[routine.name] || {desc: routine.desc, days: {}};
+
+            document.getElementById('routine-desc').textContent = detail.desc;
+
+            Object.keys(detail.days).forEach(day => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+
+                let exercisesHTML = detail.days[day].map(ex => `<li class="exercise-item">${ex}</li>`).join('');
+
+                dayCard.innerHTML = `
+                    <h3 class="day-title">${day}</h3>
+                    <ul class="exercise-list">
+                        ${exercisesHTML}
+                    </ul>
+                `;
+
+                daysSection.appendChild(dayCard);
+            });
+        }
+
+        function selectThisRoutine() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                alert('Debes iniciar sesión');
+                location.href = 'login.html';
+                return;
+            }
+
+            if (routine) {
+                localStorage.setItem('active_routine_' + user.email, routine.name);
+                alert(`¡"${routine.name}" seleccionada como tu rutina activa!`);
+            }
+        }
+    </script>
+</body>
+</html>

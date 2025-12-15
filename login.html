@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .login-container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 60px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .login-container h1 {
+            font-size: 3.5em;
+            color: #00ff88;
+            margin-bottom: 60px;
+        }
+
+        .form-group {
+            margin: 40px 0;
+            position: relative;
+        }
+
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 25px 60px 25px 25px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 20px;
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 20px;
+            opacity: 1;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+        }
+
+        .eye-icon {
+            width: 34px;
+            height: 34px;
+            stroke: #00d4ff;
+            stroke-width: 2.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .eye-icon.closed {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .eye-icon.open {
+            opacity: 1;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 30px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: black;
+            border: none;
+            border-radius: 70px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 40px;
+        }
+
+        .register-link {
+            margin-top: 40px;
+            font-size: 1.6em;
+            color: #ddd;
+        }
+
+        .register-link a {
+            color: #00ff88;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* ALERTA BONITA */
+        .custom-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .alert-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .alert-box p {
+            font-size: 1.8em;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .alert-btn {
+            padding: 20px 50px;
+            background: linear-gradient(45deg, #00d4ff, #00ff88);
+            color: black;
+            border: none;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="btn-home">Inicio</a>
+
+    <div class="container login-container">
+        <h1>Iniciar Sesión</h1>
+
+        <div class="form-group">
+            <input type="email" id="email" placeholder="Correo electrónico" required>
+        </div>
+
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <div class="toggle-password" onclick="togglePassword('password')">
+                <svg class="eye-icon open" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-icon closed" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </div>
+        </div>
+
+        <button class="btn-login" onclick="login()">Iniciar Sesión</button>
+
+        <p class="register-link">¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
+    </div>
+
+    <!-- ALERTA BONITA -->
+    <div class="custom-alert" id="customAlert">
+        <div class="alert-box">
+            <p id="alertMessage">Completa todos los campos</p>
+            <button class="alert-btn" onclick="closeAlert()">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(id) {
+            const input = document.getElementById(id);
+            const container = input.parentElement.querySelector('.toggle-password');
+            const openEye = container.querySelector('.open');
+            const closedEye = container.querySelector('.closed');
+
+            if (input.type === "password") {
+                input.type = "text";
+                openEye.style.opacity = "0";
+                closedEye.style.opacity = "1";
+            } else {
+                input.type = "password";
+                openEye.style.opacity = "1";
+                closedEye.style.opacity = "0";
+            }
+        }
+
+        function showAlert(message) {
+            document.getElementById('alertMessage').textContent = message;
+            document.getElementById('customAlert').style.display = 'flex';
+        }
+
+        function closeAlert() {
+            document.getElementById('customAlert').style.display = 'none';
+        }
+
+        function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email && !password) {
+                showAlert('Por favor, completa el correo electrónico y la contraseña');
+                return;
+            }
+
+            if (!email) {
+                showAlert('Por favor, ingresa tu correo electrónico');
+                return;
+            }
+
+            if (!password) {
+                showAlert('Por favor, ingresa tu contraseña');
+                return;
+            }
+
+            // Tu código de login con localStorage o backend aquí
+            const users = JSON.parse(localStorage.getItem('gymsl_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                alert('¡Bienvenido de vuelta!');
+                location.href = 'index.html';
+            } else {
+                showAlert('Correo o contraseña incorrectos');
+            }
+        }
+    </script>
+</body>
+</html>

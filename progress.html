@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progreso - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="index.html" class="btn-home">Inicio</a>
+
+    <div class="container">
+        <h1>Tu Progreso</h1>
+
+        <p id="motivation-msg" class="motivation">¡Empecemos a seguir tu progreso!</p>
+
+        <div class="progress-section">
+            <div class="progress-card">
+                <h2>Peso Actual</h2>
+                <p class="big-number" id="current-weight">70.0 kg</p>
+                <button class="btn-edit" onclick="editValue('current')">Editar Peso Actual</button>
+            </div>
+
+            <div class="progress-card">
+                <h2>Meta de Peso</h2>
+                <p class="big-number" id="goal-weight">65.0 kg</p>
+                <button class="btn-edit" onclick="editValue('goal')">Editar Meta</button>
+            </div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-label">
+                <span>Progreso</span>
+                <span id="percentage">0.0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Usuario actual
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            alert('Debes iniciar sesión');
+            window.location.href = 'login.html';
+        }
+
+        const progressKey = 'gymsl_progress_' + currentUser.email;
+
+        const defaultProgress = {
+            current: 70.0,
+            goal: 65.0,
+            start: 70.0  // peso de inicio (cuando se creó la meta)
+        };
+
+        let progress = JSON.parse(localStorage.getItem(progressKey)) || defaultProgress;
+
+        // Si no hay start, usar current como start
+        if (!progress.start) {
+            progress.start = progress.current;
+            localStorage.setItem(progressKey, JSON.stringify(progress));
+        }
+
+        function updateUI() {
+            document.getElementById('current-weight').textContent = progress.current.toFixed(1) + ' kg';
+            document.getElementById('goal-weight').textContent = progress.goal.toFixed(1) + ' kg';
+
+            // Distancia total desde el inicio hasta la meta
+            const totalDistance = Math.abs(progress.goal - progress.start);
+
+            // Distancia avanzada desde el inicio hasta el actual
+            const advanced = Math.abs(progress.current - progress.start);
+
+            // Porcentaje (empieza en 0%)
+            let percentage = 0;
+            if (totalDistance > 0) {
+                percentage = (advanced / totalDistance) * 100;
+            }
+
+            // Limitar entre 0 y 100
+            percentage = Math.max(0, Math.min(100, percentage));
+
+            // Mostrar con 1 decimal
+            document.getElementById('percentage').textContent = percentage.toFixed(1) + '%';
+            document.getElementById('progress-fill').style.width = percentage + '%';
+
+            // Mensaje motivacional
+            let msg = '';
+            if (percentage >= 100) msg = '¡FELICIDADES! ¡Alcanzaste tu meta! 🎉';
+            else if (percentage >= 90) msg = '¡Estás a un paso! Solo un poco más 💪';
+            else if (percentage >= 70) msg = '¡Excelente! Vas volando 🔥';
+            else if (percentage >= 50) msg = '¡Mitad del camino! Sigue así 🚀';
+            else if (percentage >= 30) msg = '¡Buen avance! No pares 💥';
+            else msg = '¡Primeros pasos! Todo gran cambio empieza así 😊';
+
+            document.getElementById('motivation-msg').textContent = msg;
+        }
+
+        function editValue(type) {
+            const currentVal = progress[type];
+            const promptMsg = type === 'current' ? 'Ingresa tu peso actual (kg):' : 'Ingresa tu meta de peso (kg):';
+
+            const input = prompt(promptMsg, currentVal.toFixed(1));
+
+            if (input === null) return;
+
+            const newVal = parseFloat(input);
+            if (isNaN(newVal) || newVal <= 0) {
+                alert('Ingresa un número válido mayor a 0');
+                return;
+            }
+
+            progress[type] = newVal;
+
+            // Si cambias la meta, reiniciar el start al peso actual
+            if (type === 'goal') {
+                progress.start = progress.current;
+            }
+
+            localStorage.setItem(progressKey, JSON.stringify(progress));
+            updateUI();
+        }
+
+        window.onload = updateUI;
+    </script>
+</body>
+</html>

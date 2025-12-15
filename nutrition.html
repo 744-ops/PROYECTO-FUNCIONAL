@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrición - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="index.html" class="btn-home">Inicio</a>
+
+    <div class="container">
+        <h1>Planes de Nutrición</h1>
+        <div class="catalog-container" id="catalog"></div>
+    </div>
+
+    <script>
+        const key = 'gymsl_nutrition';
+        const defaults = [
+            {name:"Déficit Calórico",desc:"1500-1800 kcal - Ideal para perder grasa",img:"https://images.unsplash.com/photo-1490645931192-6fb57d8c1b99?w=600"},
+            {name:"Superávit Limpio",desc:"3000+ kcal - Ganancia muscular limpia",img:"https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600"},
+            {name:"Mantenimiento Equilibrado",desc:"2200 kcal - Energía todo el día",img:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600"}
+        ];
+
+        // Función para ver detalle del plan
+        function viewPlan(planName) {
+            window.location.href = `nutrition_plan.html?plan=${encodeURIComponent(planName)}`;
+        }
+
+        function load() {
+            let data = JSON.parse(localStorage.getItem(key) || '[]');
+            if (data.length === 0) data = defaults;
+            const c = document.getElementById('catalog');
+            c.innerHTML = '';
+
+            data.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = 'catalog-item';
+                div.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}">
+                    <h3>${item.name}</h3>
+                    <p>${item.desc}</p>
+                    <button class="btn-select" onclick="viewPlan('${item.name}')">Ver Plan Completo</button>
+                `;
+
+                // Botón Eliminar (solo admin)
+                if (location.search.includes('admin=true')) {
+                    const del = document.createElement('button');
+                    del.className = 'btn-delete';
+                    del.textContent = 'Eliminar';
+                    del.onclick = () => {
+                        if (confirm('¿Eliminar plan?')) {
+                            data.splice(i, 1);
+                            localStorage.setItem(key, JSON.stringify(data));
+                            load();
+                        }
+                    };
+                    div.appendChild(del);
+                }
+                c.appendChild(div);
+            });
+
+            // Botón + Agregar (solo admin)
+            if (location.search.includes('admin=true') && !document.getElementById('add-btn')) {
+                const btn = document.createElement('button');
+                btn.id = 'add-btn';
+                btn.className = 'btn-add';
+                btn.textContent = '+ AGREGAR PLAN';
+                btn.onclick = () => {
+                    const n = prompt('Nombre del plan:');
+                    const d = prompt('Descripción:');
+                    if (n && d) {
+                        data.push({name: n, desc: d, img: "https://images.unsplash.com/photo-1490645931192-6fb57d8c1b99?w=600"});
+                        localStorage.setItem(key, JSON.stringify(data));
+                        load();
+                    }
+                };
+                document.querySelector('.container').appendChild(btn);
+            }
+        }
+
+        window.onload = () => {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) location.href = 'login.html';
+            load();
+        };
+    </script>
+</body>
+</html>

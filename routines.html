@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutinas - GYMSL</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .catalog-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 50px;
+            padding: 40px;
+        }
+
+        .catalog-item {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            transition: transform 0.4s;
+        }
+
+        .catalog-item:hover {
+            transform: translateY(-15px);
+        }
+
+        .catalog-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .catalog-item h3 {
+            font-size: 2.8em;
+            color: #00ff88;
+            margin-bottom: 20px;
+        }
+
+        .catalog-item p {
+            font-size: 1.5em;
+            color: #ddd;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn-view {
+            padding: 20px 40px;
+            background: linear-gradient(45deg, #00d4ff, #00ff88);
+            color: black;
+            border: none;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .btn-select {
+            padding: 20px 40px;
+            background: linear-gradient(45deg, #ff00aa, #ff6b6b);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="btn-home">Inicio</a>
+
+    <div class="container">
+        <h1 class="section-title">Rutinas Disponibles</h1>
+        <div class="catalog-container" id="catalog"></div>
+    </div>
+
+    <script>
+        const key = 'gymsl_routines';
+        let routines = JSON.parse(localStorage.getItem(key) || '[]');
+
+        // Rutinas por defecto
+        if (routines.length === 0) {
+            routines = [
+                {name: "Full Body", desc: "3 días/semana - Ideal para principiantes e intermedios", img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600"},
+                {name: "Push Pull Legs", desc: "6 días/semana - Para hipertrofia avanzada", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600"},
+                {name: "HIIT", desc: "4 días/semana - Alta intensidad para quemar grasa", img: "https://images.unsplash.com/photo-1570545887596-2a6c7e9dd322?w=600"}
+            ];
+            localStorage.setItem(key, JSON.stringify(routines));
+        }
+
+        const catalog = document.getElementById('catalog');
+
+        routines.forEach((routine) => {
+            const item = document.createElement('div');
+            item.className = 'catalog-item';
+
+            item.innerHTML = `
+                <img src="${routine.img}" alt="${routine.name}">
+                <h3>${routine.name}</h3>
+                <p>${routine.desc}</p>
+                <button class="btn-view" onclick="viewDetail('${encodeURIComponent(routine.name)}')">Ver Detalle</button>
+                <button class="btn-select" onclick="selectRoutine('${routine.name}')">Seleccionar Rutina</button>
+            `;
+
+            catalog.appendChild(item);
+        });
+
+        function viewDetail(encodedName) {
+            const name = decodeURIComponent(encodedName);
+            window.location.href = `routine_detail.html?routine=${encodedName}`;
+        }
+
+        function selectRoutine(name) {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                alert('Debes iniciar sesión');
+                location.href = 'login.html';
+                return;
+            }
+
+            localStorage.setItem('active_routine_' + user.email, name);
+            alert(`¡"${name}" seleccionada como tu rutina activa!`);
+        }
+
+        // Verificar login
+        window.onload = () => {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) location.href = 'login.html';
+        };
+    </script>
+</body>
+</html>
